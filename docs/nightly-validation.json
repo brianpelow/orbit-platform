@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-01T18:41:54.767156+00:00",
-  "date": "2026-12-01",
+  "generated_at": "2026-12-02T23:54:26.349029+00:00",
+  "date": "2026-12-02",
   "self_validation": {
     "passed": true,
-    "service_id": "SVC-88552",
+    "service_id": "SVC-22400",
     "failures": [],
     "policy_violations": []
   }
