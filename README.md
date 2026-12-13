@@ -68,7 +68,7 @@ See docs/onboarding/ for the complete guide.
 ## Quick start
 
 ```bash
-pip install orbit-platform
+pip install git+https://github.com/brianpelow/orbit-platform
 
 # Check onboarding status for a service
 orbit onboard status --service retail-banking-api
