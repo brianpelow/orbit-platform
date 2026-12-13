@@ -1,8 +1,9 @@
 """Tests for Orbit data models."""
 
 from orbit.models.service import (
-    ServiceRegistration, SLODefinition, ImageRegistration,
-    ValidationResult, OnboardingStatus
+    OnboardingStatus,
+    ServiceRegistration,
+    ValidationResult,
 )
 
 
@@ -18,15 +19,15 @@ def test_service_registration_defaults() -> None:
 
 
 def test_service_is_not_orbit_ready_without_id() -> None:
-    svc = ServiceRegistration(
-        service_name="test", owner="team@example.com", repo_url="org/test"
-    )
+    svc = ServiceRegistration(service_name="test", owner="team@example.com", repo_url="org/test")
     assert svc.is_orbit_ready is False
 
 
 def test_service_is_orbit_ready() -> None:
     svc = ServiceRegistration(
-        service_name="test", owner="team@example.com", repo_url="org/test",
+        service_name="test",
+        owner="team@example.com",
+        repo_url="org/test",
         service_id="SVC-12345",
         security_scanning_enabled=True,
         observability_enabled=True,
@@ -40,17 +41,13 @@ def test_validation_result_can_build_true() -> None:
 
 
 def test_validation_result_can_build_false_with_failures() -> None:
-    result = ValidationResult(
-        repo_url="org/test", passed=True,
-        failures=["Repo not registered"]
-    )
+    result = ValidationResult(repo_url="org/test", passed=True, failures=["Repo not registered"])
     assert result.can_build is False
 
 
 def test_validation_result_can_build_false_with_violations() -> None:
     result = ValidationResult(
-        repo_url="org/test", passed=True,
-        policy_violations=["Base image not approved"]
+        repo_url="org/test", passed=True, policy_violations=["Base image not approved"]
     )
     assert result.can_build is False
 

@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import json
+
 import typer
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 from orbit.core.config import OrbitConfig
+from orbit.models.service import ServiceRegistration
 from orbit.registry.client import ServiceRegistryClient
 from orbit.validator.pipeline import PipelineValidator
-from orbit.models.service import ServiceRegistration, SLODefinition
 
 app = typer.Typer(name="orbit", help="Production Services Control Plane CLI.")
 console = Console()
@@ -30,6 +31,7 @@ def validate(
     df_content = ""
     if dockerfile:
         from pathlib import Path
+
         df_path = Path(dockerfile)
         if df_path.exists():
             df_content = df_path.read_text(errors="ignore")
@@ -41,21 +43,25 @@ def validate(
         return
 
     if result.can_build:
-        console.print(Panel.fit(
-            f"[green]PASSED[/green] — Service: {result.service_id}\n"
-            f"Repository: {result.repo_url}\n"
-            f"Build is authorized to proceed.",
-            title="Orbit Validation",
-            border_style="green",
-        ))
+        console.print(
+            Panel.fit(
+                f"[green]PASSED[/green] — Service: {result.service_id}\n"
+                f"Repository: {result.repo_url}\n"
+                f"Build is authorized to proceed.",
+                title="Orbit Validation",
+                border_style="green",
+            )
+        )
     else:
         all_failures = result.failures + result.policy_violations
         failure_text = "\n".join(f"  [red]✗[/red] {f}" for f in all_failures)
-        console.print(Panel.fit(
-            f"[red]FAILED[/red] — Build blocked\n\n{failure_text}",
-            title="Orbit Validation",
-            border_style="red",
-        ))
+        console.print(
+            Panel.fit(
+                f"[red]FAILED[/red] — Build blocked\n\n{failure_text}",
+                title="Orbit Validation",
+                border_style="red",
+            )
+        )
         raise typer.Exit(code=1)
 
 
@@ -69,13 +75,15 @@ def status(
     onboarding = client.get_onboarding_status(service)
 
     color = "green" if onboarding.is_complete else "yellow"
-    console.print(Panel.fit(
-        f"Service: [cyan]{onboarding.service_name}[/cyan]\n"
-        f"Orbit ready: [{color}]{onboarding.is_complete}[/{color}]\n"
-        f"Completion: [{color}]{onboarding.completion_pct}%[/{color}]",
-        title="Service Status",
-        border_style="blue",
-    ))
+    console.print(
+        Panel.fit(
+            f"Service: [cyan]{onboarding.service_name}[/cyan]\n"
+            f"Orbit ready: [{color}]{onboarding.is_complete}[/{color}]\n"
+            f"Completion: [{color}]{onboarding.completion_pct}%[/{color}]",
+            title="Service Status",
+            border_style="blue",
+        )
+    )
 
     table = Table(border_style="dim")
     table.add_column("Prerequisite")
@@ -118,7 +126,7 @@ def register(
     console.print(f"  Name: {result.service_name}")
     console.print(f"  Owner: {result.owner}")
     console.print(f"  Tier: {result.tier}")
-    console.print(f"\nNext steps:")
+    console.print("\nNext steps:")
     console.print(f"  orbit onboard --service {name}")
 
 
@@ -170,14 +178,23 @@ def onboard(
             console.print(f"       [dim]→ {action}[/dim]")
 
     if status_data.is_complete:
-        console.print(f"\n[green]✓ All prerequisites complete — {service} can build through Orbit.[/green]")
+        console.print(
+            f"\n[green]✓ All prerequisites complete — {service} can build through Orbit.[/green]"
+        )
     else:
-        remaining = 5 - sum([
-            status_data.registered, status_data.slo_declared,
-            status_data.dependencies_mapped, status_data.observability_enabled,
-            status_data.gitlab_scanning_enabled,
-        ])
-        console.print(f"\n[yellow]{remaining} prerequisite(s) remaining before {service} can build through Orbit.[/yellow]")
+        remaining = 5 - sum(
+            [
+                status_data.registered,
+                status_data.slo_declared,
+                status_data.dependencies_mapped,
+                status_data.observability_enabled,
+                status_data.gitlab_scanning_enabled,
+            ]
+        )
+        console.print(
+            f"\n[yellow]{remaining} prerequisite(s) remaining before {service} can build through "
+            "Orbit.[/yellow]"
+        )
 
 
 def main() -> None:

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from orbit.models.service import ValidationResult
-from orbit.registry.client import ServiceRegistryClient
-from orbit.policy.client import PolicyEngineClient
+from datetime import UTC, datetime
+
 from orbit.core.config import OrbitConfig
+from orbit.models.service import ValidationResult
+from orbit.policy.client import PolicyEngineClient
+from orbit.registry.client import ServiceRegistryClient
 
 
 class PipelineValidator:
@@ -30,7 +31,7 @@ class PipelineValidator:
         """
         result = ValidationResult(
             repo_url=repo_url,
-            checked_at=datetime.now(timezone.utc).isoformat(),
+            checked_at=datetime.now(UTC).isoformat(),
         )
 
         # API Call #1: Check if repo is registered
@@ -77,7 +78,7 @@ class PipelineValidator:
         result = ValidationResult(
             repo_url="",
             service_id=service_id,
-            checked_at=datetime.now(timezone.utc).isoformat(),
+            checked_at=datetime.now(UTC).isoformat(),
         )
 
         allowed, violations = self.policy.check_scan_results(

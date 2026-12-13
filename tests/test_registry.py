@@ -1,8 +1,8 @@
 """Tests for Service Registry client."""
 
 from orbit.core.config import OrbitConfig
-from orbit.registry.client import ServiceRegistryClient, _mock_service
 from orbit.models.service import ServiceRegistration
+from orbit.registry.client import ServiceRegistryClient, _mock_service
 
 
 def test_mock_service_returns_registration() -> None:

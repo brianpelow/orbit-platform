@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, Field
-from typing import Optional
 
 
 class ServiceRegistration(BaseModel):
@@ -22,9 +21,7 @@ class ServiceRegistration(BaseModel):
     @property
     def is_orbit_ready(self) -> bool:
         return bool(
-            self.service_id and
-            self.security_scanning_enabled and
-            self.observability_enabled
+            self.service_id and self.security_scanning_enabled and self.observability_enabled
         )
 
 
@@ -90,18 +87,23 @@ class OnboardingStatus(BaseModel):
 
     @property
     def is_complete(self) -> bool:
-        return all([
+        return all(
+            [
+                self.registered,
+                self.slo_declared,
+                self.dependencies_mapped,
+                self.observability_enabled,
+                self.gitlab_scanning_enabled,
+            ]
+        )
+
+    @property
+    def completion_pct(self) -> int:
+        checks = [
             self.registered,
             self.slo_declared,
             self.dependencies_mapped,
             self.observability_enabled,
             self.gitlab_scanning_enabled,
-        ])
-
-    @property
-    def completion_pct(self) -> int:
-        checks = [
-            self.registered, self.slo_declared, self.dependencies_mapped,
-            self.observability_enabled, self.gitlab_scanning_enabled,
         ]
         return int(sum(checks) / len(checks) * 100)
