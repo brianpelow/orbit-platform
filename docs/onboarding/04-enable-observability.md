@@ -21,11 +21,13 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 
-resource = Resource.create({
-    "service.name": "retail-banking-api",
-    "service.id": "SVC-12345",
-    "service.owner": "team@example.com",
-})
+resource = Resource.create(
+    {
+        "service.name": "retail-banking-api",
+        "service.id": "SVC-12345",
+        "service.owner": "team@example.com",
+    }
+)
 provider = TracerProvider(resource=resource)
 exporter = OTLPSpanExporter(endpoint="https://otel-collector.example.com/v1/traces")
 ```

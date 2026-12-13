@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from orbit.models.service import (
-    ServiceRegistration, SLODefinition, ImageRegistration, OnboardingStatus
+    ImageRegistration,
+    OnboardingStatus,
+    ServiceRegistration,
+    SLODefinition,
 )
 
 app = FastAPI(
@@ -83,7 +87,7 @@ def get_slos(service_id: str) -> dict:
 def register_image(service_id: str, image: ImageRegistration) -> ImageRegistration:
     if service_id not in _services:
         raise HTTPException(status_code=404, detail=f"Service not found: {service_id}")
-    image.built_at = datetime.now(timezone.utc).isoformat()
+    image.built_at = datetime.now(UTC).isoformat()
     _images[service_id].append(image)
     _services[service_id].current_image_url = image.image_url
     return image
@@ -107,4 +111,5 @@ def get_onboarding_status(service_name: str) -> OnboardingStatus:
 
 def run() -> None:
     import uvicorn
+
     uvicorn.run("orbit.registry.api:app", host="0.0.0.0", port=8001, reload=False)

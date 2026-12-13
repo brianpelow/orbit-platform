@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import httpx
+
 from orbit.core.config import OrbitConfig
 
 
@@ -31,10 +32,13 @@ class PolicyEngineClient:
 
     def check_image_build(self, service_id: str, dockerfile: str) -> tuple[bool, list[str]]:
         """Check if an image build is allowed."""
-        return self.evaluate("image_build/allow", {
-            "service_id": service_id,
-            "dockerfile": dockerfile,
-        })
+        return self.evaluate(
+            "image_build/allow",
+            {
+                "service_id": service_id,
+                "dockerfile": dockerfile,
+            },
+        )
 
     def check_scan_results(
         self,
@@ -44,22 +48,30 @@ class PolicyEngineClient:
         secrets_found: bool,
     ) -> tuple[bool, list[str]]:
         """Check if scan results pass policy."""
-        return self.evaluate("image_scan/allow", {
-            "image_url": image_url,
-            "vulnerability_scan": {
-                "critical_cves": critical_cves,
-                "high_cves": high_cves,
+        return self.evaluate(
+            "image_scan/allow",
+            {
+                "image_url": image_url,
+                "vulnerability_scan": {
+                    "critical_cves": critical_cves,
+                    "high_cves": high_cves,
+                },
+                "secret_scan": {"secrets_found": secrets_found},
             },
-            "secret_scan": {"secrets_found": secrets_found},
-        })
+        )
 
-    def check_deployment(self, service_id: str, image_url: str, environment: str) -> tuple[bool, list[str]]:
+    def check_deployment(
+        self, service_id: str, image_url: str, environment: str
+    ) -> tuple[bool, list[str]]:
         """Check if a deployment is allowed."""
-        return self.evaluate("deployment/allow", {
-            "service_id": service_id,
-            "image_url": image_url,
-            "environment": environment,
-        })
+        return self.evaluate(
+            "deployment/allow",
+            {
+                "service_id": service_id,
+                "image_url": image_url,
+                "environment": environment,
+            },
+        )
 
 
 def _mock_evaluate(policy_path: str, input_data: dict) -> tuple[bool, list[str]]:

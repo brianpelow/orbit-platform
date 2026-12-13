@@ -8,8 +8,7 @@ def test_validate_registered_repo_passes() -> None:
     config = OrbitConfig()
     validator = PipelineValidator(config)
     result = validator.validate(
-        "org/retail-banking-api",
-        "FROM golden-ubuntu-22.04:v2.1\nRUN apt-get update\n"
+        "org/retail-banking-api", "FROM golden-ubuntu-22.04:v2.1\nRUN apt-get update\n"
     )
     assert result.service_id != ""
     assert result.can_build is True
@@ -19,8 +18,7 @@ def test_validate_unapproved_dockerfile_fails() -> None:
     config = OrbitConfig()
     validator = PipelineValidator(config)
     result = validator.validate(
-        "org/retail-banking-api",
-        "FROM ubuntu:latest\nRUN apt-get update\n"
+        "org/retail-banking-api", "FROM ubuntu:latest\nRUN apt-get update\n"
     )
     assert result.can_build is False
     assert len(result.policy_violations) > 0

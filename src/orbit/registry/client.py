@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import httpx
-from orbit.models.service import ServiceRegistration, SLODefinition, ImageRegistration, OnboardingStatus
+
 from orbit.core.config import OrbitConfig
+from orbit.models.service import (
+    ImageRegistration,
+    OnboardingStatus,
+    ServiceRegistration,
+)
 
 
 class ServiceRegistryClient:
@@ -69,9 +73,7 @@ class ServiceRegistryClient:
         """Check onboarding prerequisite completion for a service."""
         try:
             with httpx.Client(timeout=self.timeout) as client:
-                response = client.get(
-                    f"{self.base_url}/api/onboarding/{service_name}"
-                )
+                response = client.get(f"{self.base_url}/api/onboarding/{service_name}")
                 if response.status_code == 404:
                     return OnboardingStatus(service_name=service_name)
                 response.raise_for_status()
